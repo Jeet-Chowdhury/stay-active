@@ -55,9 +55,13 @@ def stealth_activity():
     """Simulate activity without visible disruption - perfect for movie watching!"""
     
     # Method 1: Tiny invisible mouse wiggle (1 pixel - unnoticeable)
-    x, y = pyautogui.position()
-    pyautogui.moveTo(x + 1, y, duration=0)
-    pyautogui.moveTo(x, y, duration=0)
+    try:
+        x, y = pyautogui.position()
+        pyautogui.moveTo(x + 1, y, duration=0)
+        pyautogui.moveTo(x, y, duration=0)
+    except pyautogui.FailSafeException:
+        # Mouse is in a corner - skip mouse movement, use other methods
+        pass
     
     # Method 2: Press a harmless key
     try:
