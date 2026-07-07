@@ -54,6 +54,10 @@ def reset_system_state():
 def stealth_activity():
     """Simulate activity without visible disruption - perfect for movie watching!"""
     
+    if IS_MAC:
+        prevent_system_idle()
+        return
+
     # Method 1: Tiny invisible mouse wiggle (1 pixel - unnoticeable)
     try:
         x, y = pyautogui.position()
