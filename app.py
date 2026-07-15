@@ -3,6 +3,7 @@ import time
 import random
 import platform
 import subprocess
+import os
 
 # Fail-safe: move mouse to top-left corner to stop script instantly
 pyautogui.FAILSAFE = True
@@ -15,9 +16,14 @@ IS_WINDOWS = platform.system() == "Windows"
 IS_MAC = platform.system() == "Darwin"
 IS_LINUX = platform.system() == "Linux"
 
+# Single persistent caffeinate process for Mac
+caffeinate_proc = None
+accessibility_warning_shown = False
+
 
 def prevent_system_idle():
     """Prevent system from going idle - works on Windows, Mac, and Linux."""
+    global caffeinate_proc
     if IS_WINDOWS:
         try:
             import ctypes
@@ -30,33 +36,42 @@ def prevent_system_idle():
         except:
             pass
     elif IS_MAC:
-        try:
-            # caffeinate prevents Mac from sleeping (runs in background)
-            subprocess.Popen(
-                ["caffeinate", "-u", "-t", str(INTERVAL_SECONDS + 5)],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL
-            )
-        except:
-            pass
+        # Start persistent caffeinate if not already running
+        if caffeinate_proc is None:
+            try:
+                # -d prevents display sleep, -i prevents idle sleep
+                # -w waits for this python process to exit
+                caffeinate_proc = subprocess.Popen(
+                    ["caffeinate", "-d", "-i", "-w", str(os.getpid())],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL
+                )
+            except:
+                pass
 
 
 def reset_system_state():
     """Reset system state on exit."""
+    global caffeinate_proc
     if IS_WINDOWS:
         try:
             import ctypes
             ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)
         except:
             pass
+    elif IS_MAC:
+        if caffeinate_proc:
+            try:
+                caffeinate_proc.terminate()
+                caffeinate_proc.wait(timeout=1)
+            except:
+                pass
+            caffeinate_proc = None
 
 
 def stealth_activity():
     """Simulate activity without visible disruption - perfect for movie watching!"""
-    
-    if IS_MAC:
-        prevent_system_idle()
-        return
+    global accessibility_warning_shown
 
     # Method 1: Tiny invisible mouse wiggle (1 pixel - unnoticeable)
     try:
@@ -66,6 +81,12 @@ def stealth_activity():
     except pyautogui.FailSafeException:
         # Mouse is in a corner - skip mouse movement, use other methods
         pass
+    except Exception as e:
+        if IS_MAC and not accessibility_warning_shown:
+            print("\n⚠️ Note: PyAutoGUI mouse simulation failed. If the mouse does not move,")
+            print("   please check 'Accessibility' permissions for your Terminal/Python app")
+            print("   in System Settings -> Privacy & Security -> Accessibility.\n")
+            accessibility_warning_shown = True
     
     # Method 2: Press a harmless key
     try:

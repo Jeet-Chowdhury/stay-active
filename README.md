@@ -74,7 +74,7 @@ python app.py
 | Platform | Method Used |
 |----------|-------------|
 | 🪟 Windows | `SetThreadExecutionState` API |
-| 🍎 macOS | `caffeinate` command |
+| 🍎 macOS | `caffeinate` command + Mouse wiggle + Keyboard simulation |
 | 🐧 Linux | Mouse wiggle + keyboard simulation |
 
 ## ⚙️ Configuration
