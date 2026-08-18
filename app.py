@@ -20,6 +20,12 @@ IS_LINUX = platform.system() == "Linux"
 caffeinate_proc = None
 accessibility_warning_shown = False
 
+# Harmless keep-alive key.
+# NOTE: do NOT use F13/F14/F15 on macOS - on Apple keyboards those are mapped to
+# system media keys (F14 = brightness down, F15 = brightness up), so pressing
+# them repeatedly ramps the display brightness up. 'shift' alone is a no-op.
+STEALTH_KEY = "shift" if IS_MAC else "f15"
+
 
 def prevent_system_idle():
     """Prevent system from going idle - works on Windows, Mac, and Linux."""
@@ -88,10 +94,9 @@ def stealth_activity():
             print("   in System Settings -> Privacy & Security -> Accessibility.\n")
             accessibility_warning_shown = True
     
-    # Method 2: Press a harmless key
+    # Method 2: Press a harmless key (see STEALTH_KEY note above)
     try:
-        # F15 doesn't exist on most keyboards - does nothing visible
-        pyautogui.press('f15')
+        pyautogui.press(STEALTH_KEY)
     except:
         try:
             # Fallback: Shift key (invisible effect)
